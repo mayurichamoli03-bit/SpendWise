@@ -1,0 +1,314 @@
+import { useState } from 'react'
+
+const CATEGORIES = [
+  'Salary',
+  'Freelance',
+  'Investment',
+  'Food & Dining',
+  'Groceries',
+  'Transport',
+  'Utilities',
+  'Shopping',
+  'Entertainment',
+  'Health',
+  'Rent',
+  'Other',
+]
+
+function getTodayDate() {
+  const today = new Date()
+  const year = today.getFullYear()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function isValidDateString(value) {
+  const trimmed = value.trim()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return false
+  }
+
+  const [year, month, day] = trimmed.split('-').map(Number)
+  const parsed = new Date(year, month - 1, day)
+  return (
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.getFullYear() === year &&
+    parsed.getMonth() === month - 1 &&
+    parsed.getDate() === day
+  )
+}
+
+function AddTransactionModal({ onClose, onAddTransaction }) {
+  const [title, setTitle] = useState('')
+  const [amount, setAmount] = useState('')
+  const [type, setType] = useState('')
+  const [category, setCategory] = useState('')
+  const [date, setDate] = useState(getTodayDate)
+  const [errors, setErrors] = useState({})
+
+  const resetForm = () => {
+    setTitle('')
+    setAmount('')
+    setType('')
+    setCategory('')
+    setDate(getTodayDate())
+    setErrors({})
+  }
+
+  const handleClose = () => {
+    resetForm()
+    onClose()
+  }
+
+  const clearFieldError = (field) => {
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: '' }))
+    }
+  }
+
+  const validateForm = () => {
+    const newErrors = {}
+
+    if (!title.trim()) {
+      newErrors.title = 'Transaction title cannot be empty.'
+    }
+
+    const parsedAmount = Number(amount)
+    if (!amount.toString().trim() || Number.isNaN(parsedAmount) || parsedAmount <= 0) {
+      newErrors.amount = 'Amount must be greater than zero.'
+    }
+
+    if (type !== 'income' && type !== 'expense') {
+      newErrors.type = 'Please select a transaction type.'
+    }
+
+    if (!category.trim()) {
+      newErrors.category = 'Please select a category.'
+    }
+
+    if (!isValidDateString(date)) {
+      newErrors.date = 'Please enter a valid date.'
+    }
+
+    return newErrors
+  }
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+
+    const validationErrors = validateForm()
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors)
+      return
+    }
+
+    onAddTransaction({
+      title: title.trim(),
+      amount: Number(amount),
+      type,
+      category,
+      date,
+    })
+
+    resetForm()
+    onClose()
+  }
+
+  const inputBaseClass =
+    'theme-transition mt-1.5 w-full rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#111720] px-3 py-2 text-sm text-[#202938] dark:text-[#F3F4F6] placeholder-[#7B8493] dark:placeholder-[#9CA3AF] focus:border-[#26966F] focus:outline-none'
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          handleClose()
+        }
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-transaction-heading"
+    >
+      <div className="theme-transition w-full max-w-md max-h-[90vh] overflow-y-auto rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-6 shadow-lg">
+        <div className="flex items-center justify-between gap-4 border-b border-[#E8EBEF] dark:border-[#26303F] pb-4">
+          <div>
+            <h2
+              id="add-transaction-heading"
+              className="text-lg font-semibold text-[#202938] dark:text-[#F3F4F6]"
+            >
+              Add Transaction
+            </h2>
+            <p className="mt-0.5 text-xs text-[#7B8493] dark:text-[#9CA3AF]">
+              Record a new income or expense entry.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close modal"
+            className="rounded-md p-1.5 text-[#7B8493] dark:text-[#9CA3AF] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937] hover:text-[#202938] dark:hover:text-[#F3F4F6]"
+          >
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
+          <div>
+            <label
+              htmlFor="transaction-title"
+              className="block text-sm font-medium text-[#202938] dark:text-[#F3F4F6]"
+            >
+              Transaction Title
+            </label>
+            <input
+              id="transaction-title"
+              type="text"
+              value={title}
+              onChange={(event) => {
+                setTitle(event.target.value)
+                clearFieldError('title')
+              }}
+              placeholder="e.g., Grocery Shopping"
+              className={inputBaseClass}
+            />
+            {errors.title && (
+              <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                {errors.title}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="transaction-amount"
+              className="block text-sm font-medium text-[#202938] dark:text-[#F3F4F6]"
+            >
+              Amount (₹)
+            </label>
+            <input
+              id="transaction-amount"
+              type="number"
+              step="0.01"
+              min="0"
+              value={amount}
+              onChange={(event) => {
+                setAmount(event.target.value)
+                clearFieldError('amount')
+              }}
+              placeholder="e.g., 1500"
+              className={inputBaseClass}
+            />
+            {errors.amount && (
+              <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                {errors.amount}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="transaction-type"
+              className="block text-sm font-medium text-[#202938] dark:text-[#F3F4F6]"
+            >
+              Transaction Type
+            </label>
+            <select
+              id="transaction-type"
+              value={type}
+              onChange={(event) => {
+                setType(event.target.value)
+                clearFieldError('type')
+              }}
+              className={inputBaseClass}
+            >
+              <option value="">Select type</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            {errors.type && (
+              <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                {errors.type}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="transaction-category"
+              className="block text-sm font-medium text-[#202938] dark:text-[#F3F4F6]"
+            >
+              Category
+            </label>
+            <select
+              id="transaction-category"
+              value={category}
+              onChange={(event) => {
+                setCategory(event.target.value)
+                clearFieldError('category')
+              }}
+              className={inputBaseClass}
+            >
+              <option value="">Select a category</option>
+              {CATEGORIES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            {errors.category && (
+              <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                {errors.category}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="transaction-date"
+              className="block text-sm font-medium text-[#202938] dark:text-[#F3F4F6]"
+            >
+              Date
+            </label>
+            <input
+              id="transaction-date"
+              type="date"
+              value={date}
+              onChange={(event) => {
+                setDate(event.target.value)
+                clearFieldError('date')
+              }}
+              className={inputBaseClass}
+            />
+            {errors.date && (
+              <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                {errors.date}
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center justify-end gap-3 border-t border-[#E8EBEF] dark:border-[#26303F] pt-4">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="theme-transition rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-4 py-2 text-sm font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-md bg-[#26966F] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1F7D5C]"
+            >
+              Add Transaction
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+export default AddTransactionModal
