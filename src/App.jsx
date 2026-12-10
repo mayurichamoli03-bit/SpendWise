@@ -39,6 +39,7 @@ function App() {
           darkMode={darkMode}
           onToggleTheme={handleToggleTheme}
           transactions={transactions}
+          onAddTransaction={handleAddTransaction}
         />
       )
     }

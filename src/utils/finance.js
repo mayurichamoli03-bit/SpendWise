@@ -64,11 +64,26 @@ export function calculateDashboardSummary(transactions, referenceDate = new Date
   }
 }
 
+export function calculateTransactionsSummary(transactions = []) {
+  const safeTransactions = Array.isArray(transactions) ? transactions : []
+  const totalTransactions = safeTransactions.length
+  const totalIncome = calculateTotalByType(safeTransactions, 'income')
+  const totalExpenses = calculateTotalByType(safeTransactions, 'expense')
+
+  return {
+    totalTransactions,
+    totalIncome,
+    totalExpenses,
+  }
+}
+
 /**
  * Format a numeric amount in Indian Rupee (INR) currency format.
  */
 export function formatCurrency(amount) {
-  const normalizedAmount = amount === 0 ? 0 : amount
+  const numericAmount = Number(amount)
+  const normalizedAmount =
+    Number.isFinite(numericAmount) && numericAmount !== 0 ? numericAmount : 0
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
@@ -81,6 +96,10 @@ export function formatCurrency(amount) {
  * Format a transaction date cleanly for display (e.g., 8 Dec 2026).
  */
 export function formatTransactionDate(dateValue) {
+  if (!dateValue) {
+    return '—'
+  }
+
   const parsedDate = parseTransactionDate(dateValue)
   if (Number.isNaN(parsedDate.getTime())) {
     return String(dateValue)
@@ -97,12 +116,22 @@ export function formatTransactionDate(dateValue) {
  * Return a new array of transactions sorted with the newest transaction first.
  */
 export function sortTransactionsNewestFirst(transactions) {
+  if (!Array.isArray(transactions)) {
+    return []
+  }
+
   return [...transactions].reverse().sort((a, b) => {
     const timeA = parseTransactionDate(a.date).getTime()
     const timeB = parseTransactionDate(b.date).getTime()
+    const validA = !Number.isNaN(timeA)
+    const validB = !Number.isNaN(timeB)
 
-    if (!Number.isNaN(timeA) && !Number.isNaN(timeB) && timeB !== timeA) {
+    if (validA && validB && timeB !== timeA) {
       return timeB - timeA
+    }
+
+    if (validA !== validB) {
+      return validB ? 1 : -1
     }
 
     if (typeof a.id === 'number' && typeof b.id === 'number') {

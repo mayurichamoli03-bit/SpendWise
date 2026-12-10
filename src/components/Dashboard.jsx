@@ -3,6 +3,7 @@ import SummaryCard from './SummaryCard'
 import PageHeader from './PageHeader'
 import TransactionList from './TransactionList'
 import AddTransactionModal from './AddTransactionModal'
+import AddTransactionButton from './AddTransactionButton'
 import {
   calculateDashboardSummary,
   formatCurrency,
@@ -27,28 +28,7 @@ function Dashboard({
           subtitle="Track your income and expenses in one place."
           darkMode={darkMode}
           onToggleTheme={onToggleTheme}
-          action={
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              className="inline-flex shrink-0 items-center gap-2 rounded-md bg-[#26966F] px-3.5 py-2 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-[#1F7D5C]"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-              <span>Add Transaction</span>
-            </button>
-          }
+          action={<AddTransactionButton onClick={() => setIsModalOpen(true)} />}
         />
 
         <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">

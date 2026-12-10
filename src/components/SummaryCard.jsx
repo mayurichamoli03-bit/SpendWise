@@ -1,4 +1,4 @@
-function SummaryCard({ title, amount, description, variant }) {
+function SummaryCard({ title, amount, description, variant, badge }) {
   let borderAccent = 'border-t-2 border-t-[#202938] dark:border-t-[#6B7280]'
   let amountColor = 'text-[#202938] dark:text-[#F3F4F6]'
   let badgeText = 'Balance'
@@ -16,6 +16,8 @@ function SummaryCard({ title, amount, description, variant }) {
     badgeStyle = 'bg-[#D97757]/10 text-[#B4533C] dark:text-[#F09A7E]'
   }
 
+  const displayBadge = badge || badgeText
+
   return (
     <div
       className={`theme-transition rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-5 shadow-xs ${borderAccent}`}
@@ -25,7 +27,7 @@ function SummaryCard({ title, amount, description, variant }) {
           {title}
         </h2>
         <span className={`rounded px-2 py-0.5 text-xs font-medium ${badgeStyle}`}>
-          {badgeText}
+          {displayBadge}
         </span>
       </div>
 
