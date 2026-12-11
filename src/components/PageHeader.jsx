@@ -16,7 +16,7 @@ function PageHeader({ title, subtitle, darkMode, onToggleTheme, action }) {
         <button
           type="button"
           onClick={onToggleTheme}
-          className="theme-transition hidden md:inline-flex shrink-0 items-center gap-2 rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-3 py-2 text-xs font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
+          className="theme-transition hidden md:inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-3 py-2 text-xs font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
         >
           {darkMode ? (
             <>

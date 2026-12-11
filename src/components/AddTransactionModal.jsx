@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const CATEGORIES = [
   'Salary',
@@ -39,12 +39,23 @@ function isValidDateString(value) {
   )
 }
 
-function AddTransactionModal({ onClose, onAddTransaction }) {
-  const [title, setTitle] = useState('')
-  const [amount, setAmount] = useState('')
-  const [type, setType] = useState('')
-  const [category, setCategory] = useState('')
-  const [date, setDate] = useState(getTodayDate)
+function AddTransactionModal({
+  onClose,
+  onAddTransaction,
+  onUpdateTransaction,
+  editingTransaction = null,
+}) {
+  const isEditMode = Boolean(editingTransaction)
+
+  const [title, setTitle] = useState(editingTransaction?.title ?? '')
+  const [amount, setAmount] = useState(
+    editingTransaction?.amount !== undefined && editingTransaction?.amount !== null
+      ? String(editingTransaction.amount)
+      : ''
+  )
+  const [type, setType] = useState(editingTransaction?.type ?? '')
+  const [category, setCategory] = useState(editingTransaction?.category ?? '')
+  const [date, setDate] = useState(editingTransaction?.date ?? getTodayDate())
   const [errors, setErrors] = useState({})
 
   const resetForm = () => {
@@ -61,6 +72,17 @@ function AddTransactionModal({ onClose, onAddTransaction }) {
     onClose()
   }
 
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onClose()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
   const clearFieldError = (field) => {
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }))
@@ -74,8 +96,11 @@ function AddTransactionModal({ onClose, onAddTransaction }) {
       newErrors.title = 'Transaction title cannot be empty.'
     }
 
-    const parsedAmount = Number(amount)
-    if (!amount.toString().trim() || Number.isNaN(parsedAmount) || parsedAmount <= 0) {
+    const trimmedAmount = amount.toString().trim()
+    const parsedAmount = Number(trimmedAmount)
+    if (!trimmedAmount) {
+      newErrors.amount = 'Amount is required.'
+    } else if (Number.isNaN(parsedAmount) || parsedAmount <= 0) {
       newErrors.amount = 'Amount must be greater than zero.'
     }
 
@@ -103,13 +128,22 @@ function AddTransactionModal({ onClose, onAddTransaction }) {
       return
     }
 
-    onAddTransaction({
+    const payload = {
       title: title.trim(),
       amount: Number(amount),
       type,
       category,
       date,
-    })
+    }
+
+    if (isEditMode && onUpdateTransaction) {
+      onUpdateTransaction({
+        id: editingTransaction.id,
+        ...payload,
+      })
+    } else if (onAddTransaction) {
+      onAddTransaction(payload)
+    }
 
     resetForm()
     onClose()
@@ -128,19 +162,21 @@ function AddTransactionModal({ onClose, onAddTransaction }) {
       }}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="add-transaction-heading"
+      aria-labelledby="transaction-modal-heading"
     >
       <div className="theme-transition w-full max-w-md max-h-[90vh] overflow-y-auto rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-6 shadow-lg">
         <div className="flex items-center justify-between gap-4 border-b border-[#E8EBEF] dark:border-[#26303F] pb-4">
           <div>
             <h2
-              id="add-transaction-heading"
+              id="transaction-modal-heading"
               className="text-lg font-semibold text-[#202938] dark:text-[#F3F4F6]"
             >
-              Add Transaction
+              {isEditMode ? 'Edit Transaction' : 'Add Transaction'}
             </h2>
             <p className="mt-0.5 text-xs text-[#7B8493] dark:text-[#9CA3AF]">
-              Record a new income or expense entry.
+              {isEditMode
+                ? 'Update the selected transaction details.'
+                : 'Record a new income or expense entry.'}
             </p>
           </div>
 
@@ -148,7 +184,7 @@ function AddTransactionModal({ onClose, onAddTransaction }) {
             type="button"
             onClick={handleClose}
             aria-label="Close modal"
-            className="rounded-md p-1.5 text-[#7B8493] dark:text-[#9CA3AF] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937] hover:text-[#202938] dark:hover:text-[#F3F4F6]"
+            className="cursor-pointer rounded-md p-1.5 text-[#7B8493] dark:text-[#9CA3AF] transition-colors hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937] hover:text-[#202938] dark:hover:text-[#F3F4F6]"
           >
             <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -294,15 +330,15 @@ function AddTransactionModal({ onClose, onAddTransaction }) {
             <button
               type="button"
               onClick={handleClose}
-              className="theme-transition rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-4 py-2 text-sm font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
+              className="theme-transition cursor-pointer rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-4 py-2 text-sm font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-md bg-[#26966F] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1F7D5C]"
+              className="cursor-pointer rounded-md bg-[#26966F] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1F7D5C]"
             >
-              Add Transaction
+              {isEditMode ? 'Save Changes' : 'Add Transaction'}
             </button>
           </div>
         </form>

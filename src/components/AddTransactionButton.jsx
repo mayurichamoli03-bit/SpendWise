@@ -3,7 +3,7 @@ function AddTransactionButton({ onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex shrink-0 items-center gap-2 rounded-md bg-[#26966F] px-3.5 py-2 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-[#1F7D5C]"
+      className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md bg-[#26966F] px-3.5 py-2 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-[#1F7D5C]"
     >
       <svg
         className="h-4 w-4"

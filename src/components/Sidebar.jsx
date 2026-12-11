@@ -34,7 +34,7 @@ function Sidebar({ darkMode, onToggleTheme, activeSection, onSelectSection }) {
               type="button"
               onClick={onToggleTheme}
               aria-label="Toggle theme"
-              className="rounded-md border border-[#E8EBEF] dark:border-[#26303F] px-2.5 py-1.5 text-xs font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
+              className="cursor-pointer rounded-md border border-[#E8EBEF] dark:border-[#26303F] px-2.5 py-1.5 text-xs font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
             >
               {darkMode ? 'Light' : 'Dark'}
             </button>
@@ -43,7 +43,7 @@ function Sidebar({ darkMode, onToggleTheme, activeSection, onSelectSection }) {
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Toggle navigation menu"
-              className="rounded-md border border-[#E8EBEF] dark:border-[#26303F] p-1.5 text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
+              className="cursor-pointer rounded-md border border-[#E8EBEF] dark:border-[#26303F] p-1.5 text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
             >
               <svg
                 className="h-5 w-5"
@@ -80,7 +80,7 @@ function Sidebar({ darkMode, onToggleTheme, activeSection, onSelectSection }) {
                   type="button"
                   onClick={() => handleNavClick(item)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`w-full rounded-md px-3 py-2 text-left text-sm ${
+                  className={`w-full cursor-pointer rounded-md px-3 py-2 text-left text-sm ${
                     isActive
                       ? 'bg-[#26966F]/10 font-semibold text-[#26966F]'
                       : 'text-[#7B8493] dark:text-[#9CA3AF] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937] hover:text-[#202938] dark:hover:text-[#F3F4F6]'
@@ -113,7 +113,7 @@ function Sidebar({ darkMode, onToggleTheme, activeSection, onSelectSection }) {
                 type="button"
                 onClick={() => handleNavClick(item)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors ${
+                className={`flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors ${
                   isActive
                     ? 'bg-[#26966F]/10 font-semibold text-[#26966F]'
                     : 'text-[#7B8493] dark:text-[#9CA3AF] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937] hover:text-[#202938] dark:hover:text-[#F3F4F6]'

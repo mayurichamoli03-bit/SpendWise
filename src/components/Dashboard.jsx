@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import SummaryCard from './SummaryCard'
 import PageHeader from './PageHeader'
 import TransactionList from './TransactionList'
-import AddTransactionModal from './AddTransactionModal'
 import AddTransactionButton from './AddTransactionButton'
 import {
   calculateDashboardSummary,
@@ -13,10 +11,10 @@ function Dashboard({
   darkMode,
   onToggleTheme,
   transactions = [],
-  onAddTransaction,
+  onOpenAddModal,
+  onEditTransaction,
+  onDeleteTransaction,
 }) {
-  const [isModalOpen, setIsModalOpen] = useState(false)
-
   const { totalBalance, monthlyIncome, monthlyExpenses } =
     calculateDashboardSummary(transactions)
 
@@ -28,7 +26,7 @@ function Dashboard({
           subtitle="Track your income and expenses in one place."
           darkMode={darkMode}
           onToggleTheme={onToggleTheme}
-          action={<AddTransactionButton onClick={() => setIsModalOpen(true)} />}
+          action={<AddTransactionButton onClick={onOpenAddModal} />}
         />
 
         <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
@@ -82,16 +80,13 @@ function Dashboard({
             Recent Transactions
           </h2>
 
-          <TransactionList transactions={transactions} />
+          <TransactionList
+            transactions={transactions}
+            onEditTransaction={onEditTransaction}
+            onDeleteTransaction={onDeleteTransaction}
+          />
         </section>
       </div>
-
-      {isModalOpen && (
-        <AddTransactionModal
-          onClose={() => setIsModalOpen(false)}
-          onAddTransaction={onAddTransaction}
-        />
-      )}
     </main>
   )
 }
