@@ -141,3 +141,76 @@ export function sortTransactionsNewestFirst(transactions) {
     return 0
   })
 }
+
+export function isWithinDateFilter(dateValue, dateFilter, referenceDate = new Date()) {
+  if (!dateFilter || dateFilter === 'all') {
+    return true
+  }
+
+  const parsedDate = parseTransactionDate(dateValue)
+  if (Number.isNaN(parsedDate.getTime())) {
+    return false
+  }
+
+  const txDay = new Date(
+    parsedDate.getFullYear(),
+    parsedDate.getMonth(),
+    parsedDate.getDate()
+  )
+  const refDay = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate()
+  )
+
+  if (dateFilter === 'today') {
+    return txDay.getTime() === refDay.getTime()
+  }
+
+  if (dateFilter === 'this_week') {
+    const startOfWeek = new Date(refDay)
+    startOfWeek.setDate(refDay.getDate() - refDay.getDay())
+    const endOfWeek = new Date(startOfWeek)
+    endOfWeek.setDate(startOfWeek.getDate() + 6)
+    return txDay >= startOfWeek && txDay <= endOfWeek
+  }
+
+  if (dateFilter === 'this_month') {
+    return (
+      txDay.getMonth() === refDay.getMonth() &&
+      txDay.getFullYear() === refDay.getFullYear()
+    )
+  }
+
+  if (dateFilter === 'this_year') {
+    return txDay.getFullYear() === refDay.getFullYear()
+  }
+
+  return true
+}
+
+export function filterTransactions(
+  transactions = [],
+  { type = 'all', category = 'all', date = 'all' } = {},
+  referenceDate = new Date()
+) {
+  if (!Array.isArray(transactions)) {
+    return []
+  }
+
+  return transactions.filter((transaction) => {
+    if (type !== 'all' && transaction.type !== type) {
+      return false
+    }
+
+    if (category !== 'all' && transaction.category !== category) {
+      return false
+    }
+
+    if (!isWithinDateFilter(transaction.date, date, referenceDate)) {
+      return false
+    }
+
+    return true
+  })
+}

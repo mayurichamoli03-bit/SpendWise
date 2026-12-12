@@ -1,20 +1,5 @@
 import { useEffect, useState } from 'react'
 
-const CATEGORIES = [
-  'Salary',
-  'Freelance',
-  'Investment',
-  'Food & Dining',
-  'Groceries',
-  'Transport',
-  'Utilities',
-  'Shopping',
-  'Entertainment',
-  'Health',
-  'Rent',
-  'Other',
-]
-
 function getTodayDate() {
   const today = new Date()
   const year = today.getFullYear()
@@ -44,6 +29,7 @@ function AddTransactionModal({
   onAddTransaction,
   onUpdateTransaction,
   editingTransaction = null,
+  categories = [],
 }) {
   const isEditMode = Boolean(editingTransaction)
 
@@ -57,6 +43,8 @@ function AddTransactionModal({
   const [category, setCategory] = useState(editingTransaction?.category ?? '')
   const [date, setDate] = useState(editingTransaction?.date ?? getTodayDate())
   const [errors, setErrors] = useState({})
+
+  const availableCategories = categories.filter((item) => item.type === type)
 
   const resetForm = () => {
     setTitle('')
@@ -108,7 +96,10 @@ function AddTransactionModal({
       newErrors.type = 'Please select a transaction type.'
     }
 
-    if (!category.trim()) {
+    if (
+      !category.trim() ||
+      !availableCategories.some((item) => item.name === category)
+    ) {
       newErrors.category = 'Please select a category.'
     }
 
@@ -256,8 +247,15 @@ function AddTransactionModal({
               id="transaction-type"
               value={type}
               onChange={(event) => {
-                setType(event.target.value)
+                const nextType = event.target.value
+                setType(nextType)
                 clearFieldError('type')
+                const isStillValid = categories.some(
+                  (item) => item.type === nextType && item.name === category
+                )
+                if (!isStillValid) {
+                  setCategory('')
+                }
               }}
               className={inputBaseClass}
             >
@@ -282,16 +280,21 @@ function AddTransactionModal({
             <select
               id="transaction-category"
               value={category}
+              disabled={!type}
               onChange={(event) => {
                 setCategory(event.target.value)
                 clearFieldError('category')
               }}
-              className={inputBaseClass}
+              className={`${inputBaseClass} ${
+                !type ? 'cursor-not-allowed opacity-70' : ''
+              }`}
             >
-              <option value="">Select a category</option>
-              {CATEGORIES.map((item) => (
-                <option key={item} value={item}>
-                  {item}
+              <option value="">
+                {type ? 'Select a category' : 'Select transaction type first'}
+              </option>
+              {availableCategories.map((item) => (
+                <option key={item.id} value={item.name}>
+                  {item.name}
                 </option>
               ))}
             </select>

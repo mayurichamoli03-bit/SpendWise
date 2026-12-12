@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import PageHeader from './PageHeader'
 import SummaryCard from './SummaryCard'
 import AddTransactionButton from './AddTransactionButton'
 import {
   calculateTransactionsSummary,
+  filterTransactions,
   formatCurrency,
   formatTransactionDate,
   sortTransactionsNewestFirst,
@@ -12,14 +14,59 @@ function Transactions({
   darkMode,
   onToggleTheme,
   transactions = [],
+  categories = [],
   onOpenAddModal,
   onEditTransaction,
   onDeleteTransaction,
 }) {
-  const { totalTransactions, totalIncome, totalExpenses } =
-    calculateTransactionsSummary(transactions)
+  const [typeFilter, setTypeFilter] = useState('all')
+  const [categoryFilter, setCategoryFilter] = useState('all')
+  const [dateFilter, setDateFilter] = useState('all')
 
-  const sortedTransactions = sortTransactionsNewestFirst(transactions)
+  const hasActiveFilters =
+    typeFilter !== 'all' || categoryFilter !== 'all' || dateFilter !== 'all'
+
+  const categoryOptions =
+    typeFilter === 'all'
+      ? Array.from(new Set(categories.map((item) => item.name)))
+      : categories
+          .filter((item) => item.type === typeFilter)
+          .map((item) => item.name)
+
+  const handleTypeFilterChange = (event) => {
+    const nextType = event.target.value
+    setTypeFilter(nextType)
+
+    if (
+      categoryFilter !== 'all' &&
+      nextType !== 'all' &&
+      !categories.some(
+        (item) => item.type === nextType && item.name === categoryFilter
+      )
+    ) {
+      setCategoryFilter('all')
+    }
+  }
+
+  const handleClearFilters = () => {
+    setTypeFilter('all')
+    setCategoryFilter('all')
+    setDateFilter('all')
+  }
+
+  const filteredTransactions = filterTransactions(transactions, {
+    type: typeFilter,
+    category: categoryFilter,
+    date: dateFilter,
+  })
+
+  const { totalTransactions, totalIncome, totalExpenses } =
+    calculateTransactionsSummary(filteredTransactions)
+
+  const sortedTransactions = sortTransactionsNewestFirst(filteredTransactions)
+
+  const selectClass =
+    'theme-transition mt-1.5 w-full rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#111720] px-3 py-2 text-sm text-[#202938] dark:text-[#F3F4F6] focus:border-[#26966F] focus:outline-none'
 
   return (
     <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
@@ -34,23 +81,134 @@ function Transactions({
 
         <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           <SummaryCard
-            title="Total Transactions"
+            title={hasActiveFilters ? 'Matching Transactions' : 'Total Transactions'}
             amount={totalTransactions}
-            description="All recorded transactions"
-            badge="Total"
+            description={
+              hasActiveFilters
+                ? 'Based on active filters'
+                : 'All recorded transactions'
+            }
+            badge={hasActiveFilters ? 'Filtered' : 'Total'}
           />
           <SummaryCard
-            title="Total Income"
+            title={hasActiveFilters ? 'Filtered Income' : 'Total Income'}
             amount={formatCurrency(totalIncome)}
-            description="All recorded income"
+            description={
+              hasActiveFilters
+                ? 'Income from filtered transactions'
+                : 'All recorded income'
+            }
             variant="income"
+            badge={hasActiveFilters ? 'Filtered' : undefined}
           />
           <SummaryCard
-            title="Total Expenses"
+            title={hasActiveFilters ? 'Filtered Expenses' : 'Total Expenses'}
             amount={formatCurrency(totalExpenses)}
-            description="All recorded expenses"
+            description={
+              hasActiveFilters
+                ? 'Expenses from filtered transactions'
+                : 'All recorded expenses'
+            }
             variant="expense"
+            badge={hasActiveFilters ? 'Filtered' : undefined}
           />
+        </section>
+
+        <section className="theme-transition mt-6 rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-5 sm:p-6 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[#202938] dark:text-[#F3F4F6]">
+                Filter Transactions
+              </h2>
+              <p className="mt-0.5 text-xs text-[#7B8493] dark:text-[#9CA3AF]">
+                Narrow down transactions by type, category, or date range.
+              </p>
+            </div>
+            {hasActiveFilters && (
+              <span className="rounded bg-[#26966F]/10 px-2 py-0.5 text-xs font-medium text-[#26966F] dark:text-[#34D399]">
+                Filters active
+              </span>
+            )}
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+            <div>
+              <label
+                htmlFor="filter-type"
+                className="block text-xs font-medium text-[#7B8493] dark:text-[#9CA3AF]"
+              >
+                Transaction Type
+              </label>
+              <select
+                id="filter-type"
+                value={typeFilter}
+                onChange={handleTypeFilterChange}
+                className={selectClass}
+              >
+                <option value="all">All</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="filter-category"
+                className="block text-xs font-medium text-[#7B8493] dark:text-[#9CA3AF]"
+              >
+                Category
+              </label>
+              <select
+                id="filter-category"
+                value={categoryFilter}
+                onChange={(event) => setCategoryFilter(event.target.value)}
+                className={selectClass}
+              >
+                <option value="all">All Categories</option>
+                {categoryOptions.map((categoryName) => (
+                  <option key={categoryName} value={categoryName}>
+                    {categoryName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="filter-date"
+                className="block text-xs font-medium text-[#7B8493] dark:text-[#9CA3AF]"
+              >
+                Date
+              </label>
+              <select
+                id="filter-date"
+                value={dateFilter}
+                onChange={(event) => setDateFilter(event.target.value)}
+                className={selectClass}
+              >
+                <option value="all">All Dates</option>
+                <option value="today">Today</option>
+                <option value="this_week">This Week</option>
+                <option value="this_month">This Month</option>
+                <option value="this_year">This Year</option>
+              </select>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                disabled={!hasActiveFilters}
+                className={`theme-transition w-full rounded-md border px-4 py-2 text-sm font-medium ${
+                  hasActiveFilters
+                    ? 'cursor-pointer border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#111720] text-[#202938] dark:text-[#F3F4F6] hover:border-[#26966F]/50 hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]'
+                    : 'cursor-not-allowed border-[#E8EBEF] dark:border-[#26303F] bg-[#F7F8FA] dark:bg-[#111720]/60 text-[#7B8493]/60 dark:text-[#9CA3AF]/50'
+                }`}
+              >
+                Clear Filters
+              </button>
+            </div>
+          </div>
         </section>
 
         <section className="theme-transition mt-6 rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-5 sm:p-6 shadow-xs">
@@ -59,19 +217,37 @@ function Transactions({
               Transaction History
             </h2>
             <span className="text-xs font-medium text-[#7B8493] dark:text-[#9CA3AF]">
-              {sortedTransactions.length}{' '}
-              {sortedTransactions.length === 1 ? 'entry' : 'entries'}
+              {hasActiveFilters
+                ? `${sortedTransactions.length} of ${transactions.length} ${
+                    transactions.length === 1 ? 'entry' : 'entries'
+                  }`
+                : `${sortedTransactions.length} ${
+                    sortedTransactions.length === 1 ? 'entry' : 'entries'
+                  }`}
             </span>
           </div>
 
           {sortedTransactions.length === 0 ? (
             <div className="mt-4 flex flex-col items-center justify-center rounded-md border border-dashed border-[#E8EBEF] dark:border-[#26303F] bg-[#F7F8FA] dark:bg-[#111720] px-4 py-10 text-center">
               <p className="text-sm font-medium text-[#202938] dark:text-[#F3F4F6]">
-                No transactions found.
+                {hasActiveFilters
+                  ? 'No matching transactions found.'
+                  : 'No transactions found.'}
               </p>
               <p className="mt-1 text-sm text-[#7B8493] dark:text-[#9CA3AF]">
-                Your transactions will appear here once you add them.
+                {hasActiveFilters
+                  ? 'Try adjusting your filters or clearing them to see all transactions.'
+                  : 'Your transactions will appear here once you add them.'}
               </p>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="theme-transition mt-4 cursor-pointer rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-3.5 py-1.5 text-xs font-medium text-[#202938] dark:text-[#F3F4F6] hover:border-[#26966F]/50 hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
+                >
+                  Clear Filters
+                </button>
+              )}
             </div>
           ) : (
             <>
