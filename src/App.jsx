@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar'
 import Dashboard from './components/Dashboard'
 import Transactions from './components/Transactions'
 import Categories from './components/Categories'
+import Reports from './components/Reports'
 import PlaceholderSection from './components/PlaceholderSection'
 import AddTransactionModal from './components/AddTransactionModal'
 import DeleteConfirmModal from './components/DeleteConfirmModal'
@@ -231,12 +232,10 @@ function App() {
 
     if (activeSection === 'Reports') {
       return (
-        <PlaceholderSection
-          title="Reports"
-          subtitle="Review monthly financial summaries and trends."
-          description="Detailed spending reports and summaries will appear here in a future update."
+        <Reports
           darkMode={darkMode}
           onToggleTheme={handleToggleTheme}
+          transactions={transactions}
         />
       )
     }

@@ -14,6 +14,11 @@ function SummaryCard({ title, amount, description, variant, badge }) {
     amountColor = 'text-[#202938] dark:text-[#F3F4F6]'
     badgeText = 'Expense'
     badgeStyle = 'bg-[#D97757]/10 text-[#B4533C] dark:text-[#F09A7E]'
+  } else if (variant === 'negative') {
+    borderAccent = 'border-t-2 border-t-red-500'
+    amountColor = 'text-red-600 dark:text-red-400'
+    badgeText = 'Deficit'
+    badgeStyle = 'bg-red-500/10 text-red-600 dark:text-red-400'
   }
 
   const displayBadge = badge || badgeText
