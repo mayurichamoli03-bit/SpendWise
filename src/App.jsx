@@ -10,13 +10,19 @@ import AddTransactionModal from './components/AddTransactionModal'
 import DeleteConfirmModal from './components/DeleteConfirmModal'
 import CategoryModal from './components/CategoryModal'
 import DeleteCategoryModal from './components/DeleteCategoryModal'
-import { DEFAULT_CATEGORIES } from './utils/categories'
+import {
+  STORAGE_KEYS,
+  loadCategories,
+  loadTheme,
+  loadTransactions,
+  saveToStorage,
+} from './utils/storage'
 
 function App() {
-  const [darkMode, setDarkMode] = useState(false)
+  const [darkMode, setDarkMode] = useState(loadTheme)
   const [activeSection, setActiveSection] = useState('Dashboard')
-  const [transactions, setTransactions] = useState([])
-  const [categories, setCategories] = useState(DEFAULT_CATEGORIES)
+  const [transactions, setTransactions] = useState(loadTransactions)
+  const [categories, setCategories] = useState(loadCategories)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingTransaction, setEditingTransaction] = useState(null)
   const [deletingTransaction, setDeletingTransaction] = useState(null)
@@ -28,6 +34,18 @@ function App() {
   const showStatus = (text, variant = 'success') => {
     setStatusMessage({ text, variant })
   }
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.TRANSACTIONS, transactions)
+  }, [transactions])
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.CATEGORIES, categories)
+  }, [categories])
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.THEME, darkMode ? 'dark' : 'light')
+  }, [darkMode])
 
   useEffect(() => {
     if (!statusMessage) {
@@ -42,7 +60,7 @@ function App() {
   }, [statusMessage])
 
   const handleToggleTheme = () => {
-    setDarkMode(!darkMode)
+    setDarkMode((prevDarkMode) => !prevDarkMode)
   }
 
   const handleOpenAddModal = () => {
