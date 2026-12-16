@@ -47,6 +47,21 @@ function App() {
     saveToStorage(STORAGE_KEYS.THEME, darkMode ? 'dark' : 'light')
   }, [darkMode])
 
+  const isAnyModalOpen =
+    isModalOpen || Boolean(deletingTransaction) || isCategoryModalOpen || Boolean(deletingCategory)
+
+  useEffect(() => {
+    if (!isAnyModalOpen) {
+      return undefined
+    }
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [isAnyModalOpen])
+
   useEffect(() => {
     if (!statusMessage) {
       return undefined
@@ -94,7 +109,7 @@ function App() {
         },
       ]
     })
-    setStatusMessage({ text: 'Transaction added successfully.', variant: 'success' })
+    showStatus('Transaction added successfully.')
   }
 
   const handleUpdateTransaction = (updatedTransaction) => {
@@ -145,7 +160,7 @@ function App() {
 
   const handleUpdateCategory = (updatedCategory) => {
     const existingCategory = categories.find((item) => item.id === updatedCategory.id)
-    if (!existingCategory) {
+    if (!existingCategory || existingCategory.isDefault) {
       return
     }
 
@@ -278,13 +293,14 @@ function App() {
         onOpenAddModal={handleOpenAddModal}
         onEditTransaction={handleOpenEditModal}
         onDeleteTransaction={setDeletingTransaction}
+        onViewAllTransactions={() => setActiveSection('Transactions')}
       />
     )
   }
 
   return (
     <div className={darkMode ? 'dark' : ''}>
-      <div className="theme-transition min-h-screen flex flex-col md:flex-row bg-[#F7F8FA] dark:bg-[#0F141B] text-[#202938] dark:text-[#F3F4F6]">
+      <div className="theme-transition min-h-screen flex flex-col lg:flex-row bg-[#F7F8FA] dark:bg-[#0F141B] text-[#202938] dark:text-[#F3F4F6] overflow-x-hidden">
         <Sidebar
           darkMode={darkMode}
           onToggleTheme={handleToggleTheme}
@@ -301,7 +317,7 @@ function App() {
           className="fixed top-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 sm:top-5"
         >
           <div
-            className={`theme-transition flex items-center justify-between gap-3 rounded-lg border bg-[#FFFFFF] dark:bg-[#171E28] px-4 py-3 shadow-md ${
+            className={`theme-transition flex items-center justify-between gap-3 rounded-lg border bg-[#FFFFFF] dark:bg-[#171E28] px-4 py-3 shadow-sm ${
               statusMessage.variant === 'warning'
                 ? 'border-amber-500/40'
                 : 'border-[#26966F]/40'
@@ -309,17 +325,13 @@ function App() {
           >
             <div className="flex items-center gap-2.5">
               {statusMessage.variant === 'warning' ? (
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                  <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008z" />
-                  </svg>
-                </span>
+                <svg className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008z" />
+                </svg>
               ) : (
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#26966F]/15 text-[#26966F] dark:text-[#34D399]">
-                  <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                </span>
+                <svg className="h-4 w-4 shrink-0 text-[#26966F] dark:text-[#34D399]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
               )}
               <p className="text-sm font-medium text-[#202938] dark:text-[#F3F4F6]">
                 {statusMessage.text}

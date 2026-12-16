@@ -37,9 +37,14 @@ export function isCurrentMonth(dateValue, referenceDate = new Date()) {
  * Sum amounts for transactions matching a specific type ('income' or 'expense').
  */
 export function calculateTotalByType(transactions, type) {
-  return transactions
+  const total = transactions
     .filter((transaction) => transaction.type === type)
-    .reduce((total, transaction) => total + (Number(transaction.amount) || 0), 0)
+    .reduce((sum, transaction) => {
+      const amount = Number(transaction.amount)
+      return sum + (Number.isFinite(amount) ? amount : 0)
+    }, 0)
+
+  return Math.round(total * 100) / 100
 }
 
 /**
@@ -120,7 +125,7 @@ export function sortTransactionsNewestFirst(transactions) {
     return []
   }
 
-  return [...transactions].reverse().sort((a, b) => {
+  return [...transactions].sort((a, b) => {
     const timeA = parseTransactionDate(a.date).getTime()
     const timeB = parseTransactionDate(b.date).getTime()
     const validA = !Number.isNaN(timeA)
@@ -274,7 +279,7 @@ export function calculateReportSummary(transactions = []) {
   const safeTransactions = Array.isArray(transactions) ? transactions : []
   const totalIncome = calculateTotalByType(safeTransactions, 'income')
   const totalExpenses = calculateTotalByType(safeTransactions, 'expense')
-  const netSavings = totalIncome - totalExpenses
+  const netSavings = Math.round((totalIncome - totalExpenses) * 100) / 100
   const savingsRate = totalIncome > 0 ? (netSavings / totalIncome) * 100 : 0
 
   return {
@@ -292,7 +297,8 @@ export function formatPercentage(value) {
     return '0%'
   }
 
-  return `${Number(numericValue.toFixed(2))}%`
+  const rounded = Number(numericValue.toFixed(2))
+  return `${Object.is(rounded, -0) ? 0 : rounded}%`
 }
 
 export function buildMonthlyReportData(transactions = []) {
@@ -328,7 +334,8 @@ export function buildMonthlyReportData(transactions = []) {
     }
 
     const entry = monthlyMap.get(key)
-    const amount = Number(transaction.amount) || 0
+    const rawAmount = Number(transaction.amount)
+    const amount = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : 0
 
     if (transaction.type === 'income') {
       entry.income += amount
@@ -352,8 +359,8 @@ export function calculateCategoryBreakdown(transactions = [], type = 'expense') 
       return
     }
 
-    const amount = Number(transaction.amount) || 0
-    if (amount <= 0) {
+    const amount = Number(transaction.amount)
+    if (!Number.isFinite(amount) || amount <= 0) {
       return
     }
 

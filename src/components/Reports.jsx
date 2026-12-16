@@ -1,15 +1,7 @@
 import { useState } from 'react'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
 import PageHeader from './PageHeader'
 import SummaryCard from './SummaryCard'
+import MonthlyChart from './MonthlyChart'
 import {
   REPORT_PERIOD_OPTIONS,
   buildMonthlyReportData,
@@ -21,51 +13,6 @@ import {
   generateFinancialInsights,
 } from '../utils/finance'
 
-function formatAxisCurrency(value) {
-  const numericValue = Number(value) || 0
-  if (Math.abs(numericValue) >= 100000) {
-    return `₹${Number((numericValue / 100000).toFixed(1))}L`
-  }
-  if (Math.abs(numericValue) >= 1000) {
-    return `₹${Number((numericValue / 1000).toFixed(1))}k`
-  }
-  return `₹${numericValue}`
-}
-
-function ChartTooltip({ active, payload, label, darkMode }) {
-  if (!active || !payload || payload.length === 0) {
-    return null
-  }
-
-  return (
-    <div
-      className={`rounded-md border px-3 py-2 text-xs shadow-md ${
-        darkMode
-          ? 'border-[#26303F] bg-[#171E28] text-[#F3F4F6]'
-          : 'border-[#E8EBEF] bg-[#FFFFFF] text-[#202938]'
-      }`}
-    >
-      <p className="font-semibold">{label}</p>
-      <div className="mt-1.5 space-y-1">
-        {payload.map((entry) => (
-          <div key={entry.dataKey} className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5 text-[#7B8493] dark:text-[#9CA3AF]">
-              <span
-                className="inline-block h-2 w-2 rounded-full"
-                style={{ backgroundColor: entry.color }}
-              />
-              {entry.name}
-            </span>
-            <span className="font-medium tabular-nums">
-              {formatCurrency(entry.value)}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 function CategoryBreakdownCard({
   title,
   subtitle,
@@ -75,7 +22,7 @@ function CategoryBreakdownCard({
   accentTextClass,
 }) {
   return (
-    <section className="theme-transition rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-5 sm:p-6 shadow-xs">
+    <section className="theme-transition rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-[#202938] dark:text-[#F3F4F6]">
@@ -102,8 +49,8 @@ function CategoryBreakdownCard({
         <ul className="mt-4 space-y-3.5">
           {breakdown.items.map((item) => (
             <li key={item.category}>
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="truncate font-medium text-[#202938] dark:text-[#F3F4F6]">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
+                <span className="min-w-0 max-w-full truncate font-medium text-[#202938] dark:text-[#F3F4F6]">
                   {item.category}
                 </span>
                 <span className="shrink-0 tabular-nums text-[#202938] dark:text-[#F3F4F6]">
@@ -147,13 +94,11 @@ function Reports({ darkMode, onToggleTheme, transactions = [] }) {
     'This Month'
 
   const incomeBarColor = darkMode ? '#34D399' : '#26966F'
-  const expenseBarColor = darkMode ? '#F09A7E' : '#D97757'
-  const axisTickColor = darkMode ? '#9CA3AF' : '#7B8493'
-  const gridStrokeColor = darkMode ? '#26303F' : '#E8EBEF'
+  const expenseBarColor = darkMode ? '#F87171' : '#DC2626'
 
   return (
     <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-6xl space-y-6">
         <PageHeader
           title="Financial Reports"
           subtitle="Understand your income, expenses, and spending patterns."
@@ -161,10 +106,10 @@ function Reports({ darkMode, onToggleTheme, transactions = [] }) {
           onToggleTheme={onToggleTheme}
         />
 
-        <section className="theme-transition mt-6 rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-4 sm:p-5 shadow-xs">
+        <section className="theme-transition rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-5 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-[#202938] dark:text-[#F3F4F6]">
+              <h2 className="text-base font-semibold text-[#202938] dark:text-[#F3F4F6]">
                 Reporting Period
               </h2>
               <p className="mt-0.5 text-xs text-[#7B8493] dark:text-[#9CA3AF]">
@@ -174,7 +119,7 @@ function Reports({ darkMode, onToggleTheme, transactions = [] }) {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Select reporting period">
+            <div className="flex flex-wrap gap-2 w-full sm:w-auto" role="group" aria-label="Select reporting period">
               {REPORT_PERIOD_OPTIONS.map((option) => {
                 const isSelected = selectedPeriod === option.id
                 return (
@@ -183,7 +128,7 @@ function Reports({ darkMode, onToggleTheme, transactions = [] }) {
                     type="button"
                     onClick={() => setSelectedPeriod(option.id)}
                     aria-pressed={isSelected}
-                    className={`theme-transition cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium ${
+                    className={`theme-transition cursor-pointer rounded-md border px-3 py-2 text-xs font-medium ${
                       isSelected
                         ? 'border-[#26966F] bg-[#26966F] text-white'
                         : 'border-[#E8EBEF] dark:border-[#26303F] bg-[#F7F8FA] dark:bg-[#111720] text-[#7B8493] dark:text-[#9CA3AF] hover:border-[#26966F]/50 hover:text-[#202938] dark:hover:text-[#F3F4F6]'
@@ -197,7 +142,7 @@ function Reports({ darkMode, onToggleTheme, transactions = [] }) {
           </div>
         </section>
 
-        <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 lg:gap-5">
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 lg:gap-5">
           <SummaryCard
             title="Total Income"
             amount={formatCurrency(summary.totalIncome)}
@@ -221,7 +166,6 @@ function Reports({ darkMode, onToggleTheme, transactions = [] }) {
                   ? 'negative'
                   : 'balance'
             }
-            badge={summary.netSavings < 0 ? 'Deficit' : 'Savings'}
           />
           <SummaryCard
             title="Savings Rate"
@@ -238,11 +182,10 @@ function Reports({ darkMode, onToggleTheme, transactions = [] }) {
                   ? 'negative'
                   : 'balance'
             }
-            badge="Rate"
           />
         </section>
 
-        <section className="theme-transition mt-6 rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-5 sm:p-6 shadow-xs">
+        <section className="theme-transition rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-5 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-semibold text-[#202938] dark:text-[#F3F4F6]">
@@ -274,7 +217,7 @@ function Reports({ darkMode, onToggleTheme, transactions = [] }) {
           </div>
 
           {monthlyData.length === 0 ? (
-            <div className="mt-4 flex h-60 flex-col items-center justify-center rounded-md border border-dashed border-[#E8EBEF] dark:border-[#26303F] bg-[#F7F8FA] dark:bg-[#111720] p-4 text-center">
+            <div className="mt-4 flex h-56 flex-col items-center justify-center rounded-md border border-dashed border-[#E8EBEF] dark:border-[#26303F] bg-[#F7F8FA] dark:bg-[#111720] p-4 text-center">
               <p className="text-sm font-medium text-[#202938] dark:text-[#F3F4F6]">
                 No transaction data for {selectedPeriodLabel}.
               </p>
@@ -283,66 +226,20 @@ function Reports({ darkMode, onToggleTheme, transactions = [] }) {
               </p>
             </div>
           ) : (
-            <div className="mt-4 h-72 w-full min-w-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={monthlyData}
-                  margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke={gridStrokeColor}
-                  />
-                  <XAxis
-                    dataKey="month"
-                    tick={{ fill: axisTickColor, fontSize: 12 }}
-                    axisLine={{ stroke: gridStrokeColor }}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tickFormatter={formatAxisCurrency}
-                    tick={{ fill: axisTickColor, fontSize: 12 }}
-                    axisLine={false}
-                    tickLine={false}
-                    width={60}
-                  />
-                  <Tooltip
-                    cursor={{
-                      fill: darkMode ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.04)',
-                    }}
-                    content={<ChartTooltip darkMode={darkMode} />}
-                  />
-                  <Bar
-                    dataKey="income"
-                    name="Income"
-                    fill={incomeBarColor}
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={44}
-                    isAnimationActive={false}
-                  />
-                  <Bar
-                    dataKey="expenses"
-                    name="Expenses"
-                    fill={expenseBarColor}
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={44}
-                    isAnimationActive={false}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="mt-4">
+              <MonthlyChart data={monthlyData} darkMode={darkMode} heightClass="h-56 sm:h-72" />
             </div>
           )}
         </section>
 
-        <section className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <CategoryBreakdownCard
             title="Expense Breakdown"
             subtitle={`Spending by category in ${selectedPeriodLabel}`}
             breakdown={expenseBreakdown}
             emptyMessage="No expenses recorded in this period."
-            barColorClass="bg-[#D97757] dark:bg-[#F09A7E]"
-            accentTextClass="text-[#B4533C] dark:text-[#F09A7E]"
+            barColorClass="bg-red-600 dark:bg-red-400"
+            accentTextClass="text-red-600 dark:text-red-400"
           />
           <CategoryBreakdownCard
             title="Income Breakdown"
@@ -354,7 +251,7 @@ function Reports({ darkMode, onToggleTheme, transactions = [] }) {
           />
         </section>
 
-        <section className="theme-transition mt-6 rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-5 sm:p-6 shadow-xs">
+        <section className="theme-transition rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-5 sm:p-6">
           <h2 className="text-base font-semibold text-[#202938] dark:text-[#F3F4F6]">
             Financial Insights
           </h2>
@@ -369,13 +266,13 @@ function Reports({ darkMode, onToggleTheme, transactions = [] }) {
               </p>
             </div>
           ) : (
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-4 divide-y divide-[#E8EBEF] dark:divide-[#26303F] rounded-md border border-[#E8EBEF] dark:border-[#26303F]">
               {insights.map((insight, index) => (
                 <li
                   key={index}
-                  className="flex items-start gap-2.5 rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#F7F8FA]/70 dark:bg-[#111720] px-3.5 py-2.5 text-sm text-[#202938] dark:text-[#F3F4F6]"
+                  className="flex items-start gap-2.5 px-4 py-3 text-sm text-[#202938] dark:text-[#F3F4F6]"
                 >
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#26966F] dark:bg-[#34D399]" />
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#26966F] dark:bg-[#34D399]" />
                   <span>{insight}</span>
                 </li>
               ))}

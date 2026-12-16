@@ -100,8 +100,12 @@ function CategoryModal({
     onClose()
   }
 
-  const inputBaseClass =
-    'theme-transition mt-1.5 w-full rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#111720] px-3 py-2 text-sm text-[#202938] dark:text-[#F3F4F6] placeholder-[#7B8493] dark:placeholder-[#9CA3AF] focus:border-[#26966F] focus:outline-none'
+  const getInputClass = (hasError) =>
+    `theme-transition mt-1.5 w-full rounded-md border ${
+      hasError
+        ? 'border-red-500 dark:border-red-400'
+        : 'border-[#E8EBEF] dark:border-[#26303F] focus:border-[#26966F]'
+    } bg-[#FFFFFF] dark:bg-[#111720] px-3 py-2 text-sm text-[#202938] dark:text-[#F3F4F6] placeholder-[#7B8493] dark:placeholder-[#9CA3AF] focus:outline-none`
 
   return (
     <div
@@ -115,7 +119,7 @@ function CategoryModal({
       aria-modal="true"
       aria-labelledby="category-modal-heading"
     >
-      <div className="theme-transition w-full max-w-md max-h-[90vh] overflow-y-auto rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-6 shadow-lg">
+      <div className="theme-transition w-full max-w-md max-h-[90vh] overflow-y-auto rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] p-5 sm:p-6 shadow-md">
         <div className="flex items-center justify-between gap-4 border-b border-[#E8EBEF] dark:border-[#26303F] pb-4">
           <div>
             <h2
@@ -160,7 +164,7 @@ function CategoryModal({
                 clearFieldError('name')
               }}
               placeholder="e.g., Groceries or Scholarship"
-              className={inputBaseClass}
+              className={getInputClass(errors.name)}
             />
             {errors.name && (
               <p className="mt-1 text-xs text-red-600 dark:text-red-400">
@@ -185,7 +189,7 @@ function CategoryModal({
                 clearFieldError('type')
                 clearFieldError('name')
               }}
-              className={`${inputBaseClass} ${
+              className={`${getInputClass(errors.type)} ${
                 isEditMode ? 'cursor-not-allowed opacity-70' : ''
               }`}
             >
@@ -208,7 +212,7 @@ function CategoryModal({
             <span className="block text-sm font-medium text-[#202938] dark:text-[#F3F4F6]">
               Icon (Optional)
             </span>
-            <div className="mt-2 grid grid-cols-7 gap-2">
+            <div className="mt-2 grid grid-cols-5 sm:grid-cols-7 gap-2">
               {CATEGORY_ICON_OPTIONS.map((option) => {
                 const isSelected = icon === option.id
                 return (
@@ -231,17 +235,17 @@ function CategoryModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-[#E8EBEF] dark:border-[#26303F] pt-4">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3 border-t border-[#E8EBEF] dark:border-[#26303F] pt-4">
             <button
               type="button"
               onClick={handleClose}
-              className="theme-transition cursor-pointer rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-4 py-2 text-sm font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
+              className="theme-transition w-full sm:w-auto cursor-pointer rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-4 py-2.5 text-sm font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="cursor-pointer rounded-md bg-[#26966F] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1F7D5C]"
+              className="w-full sm:w-auto cursor-pointer rounded-md bg-[#26966F] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1F7D5C]"
             >
               {isEditMode ? 'Save Changes' : 'Add Category'}
             </button>

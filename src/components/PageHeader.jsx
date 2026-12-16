@@ -1,8 +1,8 @@
 function PageHeader({ title, subtitle, darkMode, onToggleTheme, action }) {
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#202938] dark:text-[#F3F4F6]">
+      <div className="min-w-0">
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#202938] dark:text-[#F3F4F6]">
           {title}
         </h1>
         <p className="mt-1 text-sm text-[#7B8493] dark:text-[#9CA3AF]">
@@ -10,13 +10,13 @@ function PageHeader({ title, subtitle, darkMode, onToggleTheme, action }) {
         </p>
       </div>
 
-      <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 sm:justify-end">
+      <div className="flex flex-wrap items-center gap-3 sm:justify-end">
         {action}
 
         <button
           type="button"
           onClick={onToggleTheme}
-          className="theme-transition hidden md:inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-3 py-2 text-xs font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
+          className="theme-transition hidden lg:inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-3 py-2 text-xs font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
         >
           {darkMode ? (
             <>
@@ -35,18 +35,17 @@ function PageHeader({ title, subtitle, darkMode, onToggleTheme, action }) {
           )}
         </button>
 
-        <div className="theme-transition flex shrink-0 items-center gap-3 rounded-lg border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-3.5 py-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#26966F]/15 text-sm font-semibold text-[#26966F]">
+        <div
+          className={`hidden sm:flex shrink-0 items-center gap-2 border-[#E8EBEF] dark:border-[#26303F] ${
+            action ? 'sm:border-l sm:pl-3' : 'lg:border-l lg:pl-3'
+          }`}
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#26966F]/10 text-xs font-semibold text-[#26966F] dark:text-[#34D399]">
             M
-          </div>
-          <div>
-            <p className="text-sm font-medium leading-tight text-[#202938] dark:text-[#F3F4F6]">
-              Mayuri
-            </p>
-            <p className="text-xs text-[#7B8493] dark:text-[#9CA3AF]">
-              Personal Account
-            </p>
-          </div>
+          </span>
+          <span className="text-sm font-medium text-[#202938] dark:text-[#F3F4F6]">
+            Mayuri
+          </span>
         </div>
       </div>
     </header>
