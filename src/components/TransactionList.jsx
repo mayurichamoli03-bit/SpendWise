@@ -43,7 +43,7 @@ function TransactionList({
                 <p className="truncate text-sm font-medium text-[#202938] dark:text-[#F3F4F6]">
                   {transaction.title || 'Untitled'}
                 </p>
-                <p className="mt-1 text-xs text-[#7B8493] dark:text-[#9CA3AF]">
+                <p className="mt-1 break-words text-xs text-[#7B8493] dark:text-[#9CA3AF]">
                   {transaction.category || 'Other'} • {formatTransactionDate(transaction.date)}
                 </p>
               </div>

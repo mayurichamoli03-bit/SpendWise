@@ -259,7 +259,7 @@ function Transactions({
                           <p className="truncate text-sm font-medium text-[#202938] dark:text-[#F3F4F6]">
                             {transaction.title || 'Untitled'}
                           </p>
-                          <p className="mt-1 text-xs text-[#7B8493] dark:text-[#9CA3AF]">
+                          <p className="mt-1 break-words text-xs text-[#7B8493] dark:text-[#9CA3AF]">
                             <span
                               className={`font-medium ${
                                 isIncome
@@ -349,7 +349,7 @@ function Transactions({
                           key={transaction.id}
                           className="theme-transition hover:bg-[#F7F8FA] dark:hover:bg-[#111720]"
                         >
-                          <td className="px-4 py-3.5 text-sm font-medium text-[#202938] dark:text-[#F3F4F6]">
+                          <td className="max-w-xs break-words px-4 py-3.5 text-sm font-medium text-[#202938] dark:text-[#F3F4F6]">
                             {transaction.title || 'Untitled'}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3.5 text-sm text-[#7B8493] dark:text-[#9CA3AF]">

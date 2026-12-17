@@ -95,9 +95,10 @@ function AddTransactionModal({
 
     const trimmedAmount = amount.toString().trim()
     const parsedAmount = Number(trimmedAmount)
+    const roundedAmount = Math.round(parsedAmount * 100) / 100
     if (!trimmedAmount) {
       newErrors.amount = 'Amount is required.'
-    } else if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+    } else if (!Number.isFinite(parsedAmount) || roundedAmount <= 0) {
       newErrors.amount = 'Amount must be greater than zero.'
     }
 
@@ -130,7 +131,7 @@ function AddTransactionModal({
 
     const payload = {
       title: title.trim(),
-      amount: Number(amount),
+      amount: Math.round(Number(amount) * 100) / 100,
       type,
       category,
       date,

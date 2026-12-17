@@ -11,9 +11,9 @@ export const DEFAULT_CATEGORIES = [
   { id: 'default-expense-bills', name: 'Bills', type: 'expense', icon: 'receipt', isDefault: true },
   { id: 'default-expense-entertainment', name: 'Entertainment', type: 'expense', icon: 'film', isDefault: true },
   { id: 'default-expense-health', name: 'Health', type: 'expense', icon: 'heart', isDefault: true },
-  { id: 'default-expense-education', name: 'Education', type: 'expense', icon: 'book', isDefault: true },
-  { id: 'default-expense-travel', name: 'Travel', type: 'expense', icon: 'plane', isDefault: true },
-  { id: 'default-expense-other', name: 'Other Expenses', type: 'expense', icon: 'tag', isDefault: true },
+  //{ id: 'default-expense-education', name: 'Education', type: 'expense', icon: 'book', isDefault: true },
+  //{ id: 'default-expense-travel', name: 'Travel', type: 'expense', icon: 'plane', isDefault: true },
+  //{ id: 'default-expense-other', name: 'Other Expenses', type: 'expense', icon: 'tag', isDefault: true },
 ]
 
 export const CATEGORY_ICON_OPTIONS = [

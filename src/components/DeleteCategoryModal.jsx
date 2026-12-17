@@ -65,7 +65,7 @@ function DeleteCategoryModal({
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-3 rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#F7F8FA] dark:bg-[#111720] px-3.5 py-2.5">
-          <p className="truncate text-sm font-medium text-[#202938] dark:text-[#F3F4F6]">
+          <p className="min-w-0 truncate text-sm font-medium text-[#202938] dark:text-[#F3F4F6]">
             {category.name}
           </p>
           <span

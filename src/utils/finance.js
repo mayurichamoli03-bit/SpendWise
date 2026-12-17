@@ -3,15 +3,31 @@
  * Handles YYYY-MM-DD strings without UTC timezone shifting.
  */
 export function parseTransactionDate(dateValue) {
+  if (!dateValue) {
+    return new Date(NaN)
+  }
+
   if (dateValue instanceof Date) {
     return dateValue
   }
 
   if (typeof dateValue === 'string') {
     const trimmed = dateValue.trim()
+    if (!trimmed) {
+      return new Date(NaN)
+    }
+
     if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
       const [year, month, day] = trimmed.split('-').map(Number)
-      return new Date(year, month - 1, day)
+      const parsed = new Date(year, month - 1, day)
+      if (
+        parsed.getFullYear() !== year ||
+        parsed.getMonth() !== month - 1 ||
+        parsed.getDate() !== day
+      ) {
+        return new Date(NaN)
+      }
+      return parsed
     }
   }
 
@@ -60,7 +76,7 @@ export function calculateDashboardSummary(transactions, referenceDate = new Date
 
   const allTimeIncome = calculateTotalByType(transactions, 'income')
   const allTimeExpenses = calculateTotalByType(transactions, 'expense')
-  const totalBalance = allTimeIncome - allTimeExpenses
+  const totalBalance = Math.round((allTimeIncome - allTimeExpenses) * 100) / 100
 
   return {
     totalBalance,
@@ -87,13 +103,15 @@ export function calculateTransactionsSummary(transactions = []) {
  */
 export function formatCurrency(amount) {
   const numericAmount = Number(amount)
+  const roundedAmount = Math.round(numericAmount * 100) / 100
   const normalizedAmount =
-    Number.isFinite(numericAmount) && numericAmount !== 0 ? numericAmount : 0
+    Number.isFinite(roundedAmount) && roundedAmount !== 0 ? roundedAmount : 0
+  const hasDecimals = Math.abs(normalizedAmount % 1) > 0
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: hasDecimals ? 2 : 0,
+    maximumFractionDigits: hasDecimals ? 2 : 0,
   }).format(normalizedAmount)
 }
 
@@ -338,9 +356,9 @@ export function buildMonthlyReportData(transactions = []) {
     const amount = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : 0
 
     if (transaction.type === 'income') {
-      entry.income += amount
+      entry.income = Math.round((entry.income + amount) * 100) / 100
     } else if (transaction.type === 'expense') {
-      entry.expenses += amount
+      entry.expenses = Math.round((entry.expenses + amount) * 100) / 100
     }
   })
 
@@ -365,16 +383,15 @@ export function calculateCategoryBreakdown(transactions = [], type = 'expense') 
     }
 
     const categoryName = transaction.category || 'Other'
-    categoryTotals.set(
-      categoryName,
-      (categoryTotals.get(categoryName) || 0) + amount
-    )
+    const nextCategoryTotal =
+      Math.round(((categoryTotals.get(categoryName) || 0) + amount) * 100) / 100
+    categoryTotals.set(categoryName, nextCategoryTotal)
   })
 
-  const total = Array.from(categoryTotals.values()).reduce(
-    (sum, value) => sum + value,
-    0
-  )
+  const total =
+    Math.round(
+      Array.from(categoryTotals.values()).reduce((sum, value) => sum + value, 0) * 100
+    ) / 100
 
   const items = Array.from(categoryTotals.entries())
     .map(([category, amount]) => ({

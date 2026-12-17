@@ -300,7 +300,7 @@ function App() {
 
   return (
     <div className={darkMode ? 'dark' : ''}>
-      <div className="theme-transition min-h-screen flex flex-col lg:flex-row bg-[#F7F8FA] dark:bg-[#0F141B] text-[#202938] dark:text-[#F3F4F6] overflow-x-hidden">
+      <div className="theme-transition min-h-screen flex flex-col lg:flex-row bg-[#F7F8FA] dark:bg-[#0F141B] text-[#202938] dark:text-[#F3F4F6] overflow-x-clip">
         <Sidebar
           darkMode={darkMode}
           onToggleTheme={handleToggleTheme}

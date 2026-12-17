@@ -30,25 +30,39 @@ export function loadTransactions() {
       return []
     }
 
+    const seenIds = new Set()
     return parsed
-      .filter(
-        (item) =>
-          isPlainObject(item) &&
-          (typeof item.id === 'number' ||
-            (typeof item.id === 'string' && item.id.trim() !== '')) &&
-          (item.type === 'income' || item.type === 'expense')
-      )
+      .filter((item) => {
+        if (
+          !isPlainObject(item) ||
+          !(
+            typeof item.id === 'number' ||
+            (typeof item.id === 'string' && item.id.trim() !== '')
+          ) ||
+          (item.type !== 'income' && item.type !== 'expense')
+        ) {
+          return false
+        }
+
+        const idKey = String(item.id)
+        if (seenIds.has(idKey)) {
+          return false
+        }
+        seenIds.add(idKey)
+        return true
+      })
       .map((item) => {
-        const amount = Number(item.amount)
+        const parsedAmount = Number(item.amount)
+        const roundedAmount = Math.round(parsedAmount * 100) / 100
         return {
           ...item,
           title: typeof item.title === 'string' && item.title.trim() !== '' ? item.title : 'Untitled',
-          amount: Number.isFinite(amount) ? amount : 0,
+          amount: Number.isFinite(roundedAmount) ? roundedAmount : 0,
           category:
             typeof item.category === 'string' && item.category.trim() !== ''
               ? item.category
               : 'Other',
-          date: typeof item.date === 'string' ? item.date : '',
+          date: typeof item.date === 'string' ? item.date.trim() : '',
         }
       })
       .filter((item) => item.amount > 0)
