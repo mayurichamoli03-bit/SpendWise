@@ -289,6 +289,7 @@ function Transactions({
                         <button
                           type="button"
                           onClick={() => onEditTransaction(transaction)}
+                          aria-label={`Edit ${transaction.title || 'transaction'}`}
                           className="theme-transition inline-flex min-h-9 flex-1 sm:flex-none cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-2.5 py-1.5 text-xs font-medium text-[#202938] dark:text-[#F3F4F6] hover:bg-[#F7F8FA] dark:hover:bg-[#1F2937]"
                         >
                           <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -299,6 +300,7 @@ function Transactions({
                         <button
                           type="button"
                           onClick={() => onDeleteTransaction(transaction)}
+                          aria-label={`Delete ${transaction.title || 'transaction'}`}
                           className="theme-transition inline-flex min-h-9 flex-1 sm:flex-none cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#E8EBEF] dark:border-[#26303F] bg-[#FFFFFF] dark:bg-[#171E28] px-2.5 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 hover:border-red-500/40 hover:bg-red-500/10"
                         >
                           <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -316,22 +318,22 @@ function Transactions({
                 <table className="w-full min-w-[620px] border-collapse text-left">
                   <thead className="border-b border-[#E8EBEF] dark:border-[#26303F] bg-[#F7F8FA] dark:bg-[#111720]">
                     <tr>
-                      <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
+                      <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
                         Transaction Title
                       </th>
-                      <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
+                      <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
                         Category
                       </th>
-                      <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
+                      <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
                         Type
                       </th>
-                      <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
+                      <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
                         Date
                       </th>
-                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
+                      <th scope="col" className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
                         Amount
                       </th>
-                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
+                      <th scope="col" className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-[#7B8493] dark:text-[#9CA3AF]">
                         Actions
                       </th>
                     </tr>

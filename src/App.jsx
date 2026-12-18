@@ -278,7 +278,7 @@ function App() {
         <PlaceholderSection
           title="Settings"
           subtitle="Manage your application preferences."
-          description="Account and preference settings will be available in an upcoming update."
+          description="View your display theme, currency format, and browser storage details."
           darkMode={darkMode}
           onToggleTheme={handleToggleTheme}
         />
@@ -314,7 +314,7 @@ function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 sm:top-5"
+          className="fixed bottom-4 right-4 z-40 w-[calc(100%-2rem)] max-w-sm sm:bottom-5 sm:right-5"
         >
           <div
             className={`theme-transition flex items-center justify-between gap-3 rounded-lg border bg-[#FFFFFF] dark:bg-[#171E28] px-4 py-3 shadow-sm ${

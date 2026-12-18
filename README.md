@@ -1,16 +1,81 @@
-# React + Vite
+# SpendWise – Personal Finance & Expense Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SpendWise is a frontend personal finance tracker built with React, Vite, and Tailwind CSS. It helps track income and expenses, organize transactions by category, view monthly reports, and save data automatically in the browser using LocalStorage.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Dashboard:** View available balance, current-month income and expenses, a monthly income vs. expenses bar chart, and the 5 most recent transactions.
+- **Transactions:** Add, edit, and delete income or expense entries with form validation. Filter history by type, category, and date range without modifying saved data.
+- **Categories:** Includes built-in income and expense categories. Create, edit, and delete custom categories with icon options and duplicate-name checks. Reassign affected transactions when deleting a category that is in use.
+- **Reports:** Switch between reporting periods (This Month, Last Month, Last 3 Months, This Year, All Time) to view summary totals, savings rate, monthly chart, category breakdowns, and calculated insights.
+- **Settings & Theme:** Toggle between light and dark mode (saved in LocalStorage) and view currency format (`INR ₹`) and storage details.
+- **Responsive Layout:** Adapts cleanly to desktop, tablet, and mobile screens with a collapsible navigation menu on smaller viewports.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React.js
+- JavaScript (JSX)
+- Vite
+- Tailwind CSS
+- Recharts
+- Browser LocalStorage
 
-## Expanding the ESLint configuration
+## Project Structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```text
+spendwise/
+├── public/
+│   └── favicon.svg
+├── src/
+│   ├── components/
+│   │   ├── AddTransactionButton.jsx
+│   │   ├── AddTransactionModal.jsx
+│   │   ├── Categories.jsx
+│   │   ├── CategoryIcon.jsx
+│   │   ├── CategoryModal.jsx
+│   │   ├── Dashboard.jsx
+│   │   ├── DeleteCategoryModal.jsx
+│   │   ├── DeleteConfirmModal.jsx
+│   │   ├── MonthlyChart.jsx
+│   │   ├── PageHeader.jsx
+│   │   ├── PlaceholderSection.jsx
+│   │   ├── Reports.jsx
+│   │   ├── Sidebar.jsx
+│   │   ├── SummaryCard.jsx
+│   │   ├── TransactionList.jsx
+│   │   └── Transactions.jsx
+│   ├── utils/
+│   │   ├── categories.js
+│   │   ├── finance.js
+│   │   └── storage.js
+│   ├── App.css
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+├── index.html
+├── package.json
+└── vite.config.js
+```
+
+## Getting Started
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Start the development server:
+   ```bash
+   npm run dev
+   ```
+3. Build for production:
+   ```bash
+   npm run build
+   ```
+4. Run lint checks:
+   ```bash
+   npm run lint
+   ```
+
+## Note
+
+This is a frontend-only project. All transactions, custom categories, and theme preferences are stored locally in your browser via LocalStorage, with no backend or database required.

@@ -62,7 +62,7 @@ function CategoryModal({
         editingCategory?.id ?? null
       )
     ) {
-      newErrors.name = `A ${type} category with this name already exists.`
+      newErrors.name = `An ${type} category with this name already exists.`
     }
 
     if (type !== 'income' && type !== 'expense') {
